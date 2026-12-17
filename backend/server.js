@@ -573,32 +573,21 @@ app.get('/api/agentic-ui/styles', (req, res, next) => {
   agenticUIRoutes(req, res, next);
 });
 // All /api/agentic-ui routes: skip auth for GET /shared/:sessionId (public shared canvas)
-app.use('/api/agentic-ui', (req, res, next) => {
-  if (req.headers['x-bypass-auth'] === '12345') {
-    req.user = { id: 'test-user-id', uid: 'test-user-id', role: 'admin', email: 'test@inspoai.com' };
+function skipPublicSharedAuth(req, res, next) {
+  if (req.method === 'GET' && req.path.startsWith('/shared/')) {
     return next();
   }
-  if (req.method === 'GET' && req.path.startsWith('/shared/')) {
-    return agenticUIRoutes(req, res, next);
-  }
   return authenticateUser(req, res, next);
-}, agenticUIRoutes);
+}
+
+app.use('/api/agentic-ui', skipPublicSharedAuth, agenticUIRoutes);
 
 // SETUP AGENTIC UI TEST ROUTES (AI Screen Generator Test)
 app.get('/api/agentic-ui-test/styles', (req, res, next) => {
   req.url = '/styles';
   agenticUITestRoutes(req, res, next);
 });
-app.use('/api/agentic-ui-test', (req, res, next) => {
-  if (req.headers['x-bypass-auth'] === '12345') {
-    req.user = { id: 'test-user-id', uid: 'test-user-id', role: 'admin', email: 'test@inspoai.com' };
-    return next();
-  }
-  if (req.method === 'GET' && req.path.startsWith('/shared/')) {
-    return agenticUITestRoutes(req, res, next);
-  }
-  return authenticateUser(req, res, next);
-}, agenticUITestRoutes);
+app.use('/api/agentic-ui-test', skipPublicSharedAuth, agenticUITestRoutes);
 
 // SEO EXPLORE ROUTES (Dynamic Rendering)
 app.get('/browse/:category/:query', async (req, res) => {
