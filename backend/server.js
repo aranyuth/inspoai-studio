@@ -48,6 +48,7 @@ dotenv.config();
 
 // Initialize Express app
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 // Database: Supabase (PostgreSQL) — connected via supabaseClient.js
@@ -333,14 +334,19 @@ const authenticateUser = async (req, res, next) => {
   try {
     // Opt-in single-user Lab mode when protected behind Cloudflare Access and Firebase Admin is unset
     if (process.env.LAB_NO_AUTH === 'true' && !admin.apps.length) {
-      let labUser = await UserService.findByUid('lab-admin');
-      if (!labUser) {
-        labUser = await UserService.createUser({
-          uid: 'lab-admin',
-          email: 'lab@innomoral.dev',
-          displayName: 'Lab Admin',
-          role: 'admin',
-        });
+      let labUser = null;
+      try {
+        labUser = await UserService.findByUid('lab-admin');
+        if (!labUser) {
+          labUser = await UserService.createUser({
+            uid: 'lab-admin',
+            email: 'lab@innomoral.dev',
+            displayName: 'Lab Admin',
+            role: 'admin',
+          });
+        }
+      } catch (dbErr) {
+        console.warn('[Lab Auth] Profile lookup fallback:', dbErr.message);
       }
       req.user = labUser || {
         id: 'lab-admin',

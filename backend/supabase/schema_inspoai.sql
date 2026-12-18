@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS inspoai.profiles (
   subscription        jsonb DEFAULT '{}'::jsonb,
   team                jsonb DEFAULT '{}'::jsonb,
   search_history      jsonb DEFAULT '[]'::jsonb,
+  acquisition         jsonb DEFAULT '{}'::jsonb,
   created_at          timestamptz DEFAULT now(),
   updated_at          timestamptz DEFAULT now()
 );

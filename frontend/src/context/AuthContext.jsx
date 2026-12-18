@@ -156,6 +156,7 @@ export const AuthProvider = ({ children }) => {
                     displayName: 'Lab Admin',
                     getIdToken: async () => 'lab-no-auth',
                 };
+                auth.currentUser = labUser;
                 setCurrentUser(labUser);
                 setUserData({
                     id: 'lab-admin',

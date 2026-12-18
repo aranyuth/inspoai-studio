@@ -14,8 +14,22 @@ const firebaseConfig = {
 
 const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
+const createStubAuth = () => {
+    const stub = {
+        currentUser: null,
+        onAuthStateChanged: (cb) => {
+            if (typeof cb === 'function') cb(stub.currentUser);
+            return () => {};
+        },
+        signOut: async () => {
+            stub.currentUser = null;
+        },
+    };
+    return stub;
+};
+
 let app = null;
-let auth = { currentUser: null };
+let auth = createStubAuth();
 let analytics = null;
 
 if (isFirebaseConfigured) {
@@ -26,7 +40,7 @@ if (isFirebaseConfigured) {
     } catch (err) {
         console.warn('[Warning] Firebase initialization failed:', err?.message || err);
         app = null;
-        auth = { currentUser: null };
+        auth = createStubAuth();
         analytics = null;
     }
 } else {
