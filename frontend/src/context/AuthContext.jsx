@@ -149,7 +149,26 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         if (!isFirebaseConfigured) {
-            setCurrentUser(null);
+            if (import.meta.env.VITE_LAB_NO_AUTH === 'true') {
+                const labUser = {
+                    uid: 'lab-admin',
+                    email: 'lab@innomoral.dev',
+                    displayName: 'Lab Admin',
+                    getIdToken: async () => 'lab-no-auth',
+                };
+                setCurrentUser(labUser);
+                setUserData({
+                    id: 'lab-admin',
+                    uid: 'lab-admin',
+                    email: 'lab@innomoral.dev',
+                    displayName: 'Lab Admin',
+                    role: 'admin',
+                    onboardingComplete: true,
+                    credits: { used: 0, total: 9999 },
+                });
+            } else {
+                setCurrentUser(null);
+            }
             setLoading(false);
             return;
         }

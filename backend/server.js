@@ -331,6 +331,28 @@ function classifyChannel(domain) {
 
 const authenticateUser = async (req, res, next) => {
   try {
+    // Opt-in single-user Lab mode when protected behind Cloudflare Access and Firebase Admin is unset
+    if (process.env.LAB_NO_AUTH === 'true' && !admin.apps.length) {
+      let labUser = await UserService.findByUid('lab-admin');
+      if (!labUser) {
+        labUser = await UserService.createUser({
+          uid: 'lab-admin',
+          email: 'lab@innomoral.dev',
+          displayName: 'Lab Admin',
+          role: 'admin',
+        });
+      }
+      req.user = labUser || {
+        id: 'lab-admin',
+        uid: 'lab-admin',
+        email: 'lab@innomoral.dev',
+        displayName: 'Lab Admin',
+        role: 'admin',
+        onboardingComplete: true,
+      };
+      return next();
+    }
+
     // Check if the request has an Authorization header
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {

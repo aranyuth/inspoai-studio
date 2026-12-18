@@ -23,6 +23,7 @@ services:
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}
       FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-}
+      LAB_NO_AUTH: ${LAB_NO_AUTH:-false}
       PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
     volumes:
       - inspoai_uploads:/app/backend/uploads
@@ -49,6 +50,7 @@ services:
         VITE_SUPABASE_SCHEMA: ${SUPABASE_SCHEMA:-inspoai}
         VITE_GOOGLE_FONTS_API_KEY: ${VITE_GOOGLE_FONTS_API_KEY:-}
         VITE_LEGACY_PASSWORD: ${VITE_LEGACY_PASSWORD:-}
+        VITE_LAB_NO_AUTH: ${VITE_LAB_NO_AUTH:-false}
     restart: unless-stopped
     depends_on:
       backend:
