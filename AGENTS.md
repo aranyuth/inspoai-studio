@@ -22,7 +22,7 @@ Context handoff created from the initial research & Dokploy preparation session 
 ## 4. Remaining Deployment Checklist on `hrcva`
 1. [x] Run `backend/supabase/schema_inspoai.sql` in Supabase (`https://supabase.innomoral.dev`) — **Done (2026-12-18):** 16 tables + RLS + `inspoai.match_design_assets` created in `supabase-supabase-qipba3-db-1`.
 2. [x] Add `inspoai` to `PGRST_DB_SCHEMAS` (`public,storage,graphql_public,inspoai`) in Dokploy `supabase` `rest` service and restart `rest` — **Done (2026-12-18).**
-3. [ ] Create Dokploy compose `lab-inspoai` from `aranyuth/inspoai-studio` (`main`), populate env vars from `.env.dokploy.example` (`SUPABASE_KEY`, `SUPABASE_SERVICE_KEY`, and at least one AI provider key), and deploy.
+3. [x] Create Dokploy compose `lab-inspoai` from `aranyuth/inspoai-studio` (`main`), populate env vars from `.env.dokploy.example` (`SUPABASE_KEY`, `SUPABASE_SERVICE_KEY`, and at least one AI provider key), and deploy — **Done (2026-12-18):** Compose `labinspoai-labinspoai-i0lenb` (`frontend` + `backend` both healthy on `127.0.0.1:3100`).
 4. [x] Configure Cloudflare Tunnel/DNS (`lab-inspoai.innomoral.dev -> http://localhost:3100`), Access Policy `Allow Admin` (`1e808c1c-a319-407a-814e-ab06bd0d6940`), Dashy card (`dashy-conf.yml`), and `D:\DMK DEV VPS\INVENTORY.md` — **Done (2026-12-18):** Tunnel v22, Access App `5efb7760...`, Dashy restarted.
 
 ## 5. Antigravity & Cross-Agent Workflow
