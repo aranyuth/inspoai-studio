@@ -6,7 +6,10 @@ COPY package.json package-lock.json ./
 COPY frontend/package.json ./frontend/
 COPY backend/package.json ./backend/
 
-RUN npm ci --workspace=frontend
+RUN npm ci --workspace=frontend \
+    && npm install --prefix frontend --no-save \
+        "@rollup/rollup-linux-x64-musl@$(node -p "require('./frontend/node_modules/rollup/package.json').version")" \
+        "@esbuild/linux-x64@$(node -p "require('./frontend/node_modules/esbuild/package.json').version")"
 
 COPY frontend ./frontend
 

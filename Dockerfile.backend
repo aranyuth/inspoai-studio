@@ -25,7 +25,8 @@ COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/
 COPY frontend/package.json ./frontend/
 
-RUN npm ci --workspace=backend --omit=dev
+RUN npm ci --workspace=backend --omit=dev \
+    && npm install --prefix backend --no-save "@img/sharp-linux-x64@0.34.5"
 
 COPY backend ./backend
 
