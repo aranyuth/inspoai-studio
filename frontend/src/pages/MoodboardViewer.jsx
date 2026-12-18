@@ -7,7 +7,7 @@ import 'reactflow/dist/style.css';
 import { nodeTypes } from '../components/Scanner/ScannerNodes';
 import '../styles/BrandScanner.css';
 import '../styles/MoodboardViewer.css';
-import { auth } from '../firebase';
+import { auth, isFirebaseConfigured } from '../firebase';
 
 // ─── Derive column span from aspect ratio for layout variety ────────────────
 function getColSpanFromAspect(ratio) {
@@ -233,6 +233,7 @@ const MoodboardViewer = () => {
 
   // Listen to auth state changes
   useEffect(() => {
+    if (!isFirebaseConfigured) return;
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setIsAuthenticated(!!user);
     });

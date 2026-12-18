@@ -12,9 +12,26 @@ const firebaseConfig = {
     measurementId: "G-GY14XMWE1C"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const analytics = getAnalytics(app);
+const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-export { app, auth, analytics };
+let app = null;
+let auth = { currentUser: null };
+let analytics = null;
+
+if (isFirebaseConfigured) {
+    try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        analytics = firebaseConfig.appId ? getAnalytics(app) : null;
+    } catch (err) {
+        console.warn('[Warning] Firebase initialization failed:', err?.message || err);
+        app = null;
+        auth = { currentUser: null };
+        analytics = null;
+    }
+} else {
+    console.warn('[Warning] Firebase config not set — running without Firebase Auth.');
+}
+
+export { app, auth, analytics, isFirebaseConfigured };
 export default app;

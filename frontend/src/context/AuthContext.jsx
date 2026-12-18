@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../firebase';
+import { auth, isFirebaseConfigured } from '../firebase';
 import posthog from 'posthog-js';
 import { useLocation } from 'react-router-dom';
 
@@ -148,6 +148,12 @@ export const AuthProvider = ({ children }) => {
     }, [currentUser, location.pathname]);
 
     useEffect(() => {
+        if (!isFirebaseConfigured) {
+            setCurrentUser(null);
+            setLoading(false);
+            return;
+        }
+
         const unsubscribe = onAuthStateChanged(auth, (authUser) => {
             setCurrentUser(authUser);
             // Unblock render immediately — Firebase auth is the source of truth
