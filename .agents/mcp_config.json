@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "inspoai": {
+      "serverUrl": "http://localhost:3000/api/mcp/sse",
+      "disabled": true
+    }
+  }
+}

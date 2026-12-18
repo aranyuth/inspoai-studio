@@ -24,3 +24,20 @@ Context handoff created from the initial research & Dokploy preparation session 
 2. Add `inspoai` to `PGRST_DB_SCHEMAS` (`public,storage,graphql_public,inspoai`) in Dokploy `supabase` `rest` service and restart `rest` (check `D:\DMK DEV VPS\TASKS.md` — `Claude Code` currently holds `Dokploy supabase`).
 3. Create Dokploy compose `lab-inspoai` from `aranyuth/inspoai-studio`, populate env vars from `.env.dokploy.example`, configure Cloudflare Tunnel/DNS (`lab-inspoai.innomoral.dev -> http://localhost:3100`) behind Access Policy `Allow Admin` (`1e808c1c-a319-407a-814e-ab06bd0d6940`).
 4. Add card to `dashy-conf.yml`, restart `dashy`, and add `🟧` row in `D:\DMK DEV VPS\INVENTORY.md`.
+
+## 5. Antigravity & Cross-Agent Workflow
+- **Shared Rules (auto-loaded by Antigravity):**
+  - `AGENTS.md` (this file) — always-on project context and handoff checklist.
+  - `.agents/rules/handoff.md` — cross-agent switching, secret hygiene, and verification rules.
+- **Workspace MCP Config:** `.agents/mcp_config.json` defines the built-in `inspoai` MCP server (local port `3000`, path `/api/mcp/sse`, `disabled: true` by default).
+  - Run `agy mcp enable inspoai` (or enable via `/mcp`) once the backend is running.
+  - To target production, point `serverUrl` to the target host in Section 2 with path `/api/mcp/sse`. If `MCP_API_KEY` is enabled on the backend, supply `Authorization: Bearer <key>` via your local global config (`~/.gemini/config/mcp_config.json`) rather than committing the secret here.
+- **Switching Between Agents:**
+  - **Local:** Open `D:\inspoai-studio` in Antigravity App (New Project → Add Folder) or run `agy` inside `D:\inspoai-studio`. Use Local mode for quick sequential edits or New Worktree mode for parallel tasks.
+  - **Remote / Web:** Connect GitHub repo `aranyuth/inspoai-studio` in Antigravity Remote Agents (`AGENTS.md` and `.agents/` load automatically).
+  - **Keep in sync:** Pull/commit changes cleanly and update Sections 3–4 before switching back and forth.
+- **Verification Commands:**
+  - Dev frontend: `npm run dev:frontend`
+  - Dev backend: `npm run dev:backend`
+  - Build frontend: `npm run build:frontend`
+  - Test backend: `npm run test:backend`
