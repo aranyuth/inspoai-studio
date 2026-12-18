@@ -1,0 +1,26 @@
+# AGENTS.md — `D:\inspoai-studio` (`lab-inspoai`)
+
+Context handoff created from the initial research & Dokploy preparation session (`f9b84436-b0f2-4ffc-b1b6-a73fa3315696`).
+
+## 1. Scope & License Guardrail
+- **License:** PolyForm Noncommercial License 1.0.0 (source-available, **non-commercial only**).
+- Use strictly for personal experimentation, R&D, and non-commercial prototyping. Do **not** use in commercial client work or revenue-generating internal tooling for `ehbapmai` / `Innomoral`.
+
+## 2. Repository & Infrastructure Mapping
+- **Local Repo:** `D:\inspoai-studio`
+- **GitHub Fork (`origin`):** `https://github.com/aranyuth/inspoai-studio` (`main`)
+- **Upstream:** `https://github.com/inspoai-studio/inspoai-studio`
+- **Target Host (`hrcva`):** `100.84.130.61` (Dokploy project/compose `lab-inspoai`, host port `127.0.0.1:3100`, domain `https://lab-inspoai.innomoral.dev`)
+- **Coordination Docs:** `D:\DMK DEV VPS\TASKS.md` and `D:\DMK DEV VPS\lab\inspoai\README.md` (Review Date: `2027-01-16`)
+
+## 3. Changes Already Applied (vs. Upstream)
+- `backend/supabase/schema_inspoai.sql` — Isolated schema `inspoai` (16 tables, RLS, `supabase_realtime`, `inspoai.match_design_assets`) so it never collides with `public.profiles` on `supabase.innomoral.dev` while remaining inside `postgres` daily backups.
+- `backend/src/config/supabaseClient.js` & `frontend/src/config/supabaseClient.js` — Configured `db: { schema: 'inspoai' }` via `SUPABASE_SCHEMA` / `VITE_SUPABASE_SCHEMA`.
+- `backend/server.js` — Removed hardcoded `x-bypass-auth === '12345'` backdoor and deduplicated auth middleware (`skipPublicSharedAuth`).
+- `docker-compose.yml`, `Dockerfile.backend`, `Dockerfile.frontend`, `nginx.conf`, `.env.dokploy.example` — Single-port (`127.0.0.1:3100:80`) Dokploy deployment with Chromium (`shm_size: 512m`, symlinked `/usr/bin/google-chrome`) and SSE-safe `/api/mcp` proxying (`proxy_buffering off`).
+
+## 4. Remaining Deployment Checklist on `hrcva`
+1. Run `backend/supabase/schema_inspoai.sql` in Supabase SQL Editor (`https://supabase.innomoral.dev`).
+2. Add `inspoai` to `PGRST_DB_SCHEMAS` (`public,storage,graphql_public,inspoai`) in Dokploy `supabase` `rest` service and restart `rest` (check `D:\DMK DEV VPS\TASKS.md` — `Claude Code` currently holds `Dokploy supabase`).
+3. Create Dokploy compose `lab-inspoai` from `aranyuth/inspoai-studio`, populate env vars from `.env.dokploy.example`, configure Cloudflare Tunnel/DNS (`lab-inspoai.innomoral.dev -> http://localhost:3100`) behind Access Policy `Allow Admin` (`1e808c1c-a319-407a-814e-ab06bd0d6940`).
+4. Add card to `dashy-conf.yml`, restart `dashy`, and add `🟧` row in `D:\DMK DEV VPS\INVENTORY.md`.
