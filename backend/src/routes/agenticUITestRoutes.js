@@ -21,6 +21,7 @@ import CREDIT_LIMITS from '../config/creditLimits.js';
 import { checkPromptSafety } from '../services/contentModerationService.js';
 import { VALID_LUCIDE_ICONS, LUCIDE_REPLACEMENTS } from '../utils/lucideIcons.js';
 import { AsyncLocalStorage } from 'async_hooks';
+import { llmComplete, llmAvailable, llmProvider } from '../llm/index.js';
 import { runV3Pipeline, iterateV3, addScreenV3 } from '../agentic-v3/pipeline.js';
 import { rethemeScreens } from '../agentic-v3/retheme.js';
 import { DESIGN_DNA } from '../agentic-v3/dna.js';
@@ -1001,8 +1002,6 @@ router.get('/styles', (req, res) => {
 });
 
 // ── Config ────────────────────────────────────────────────────────────
-const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
-const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
 const DEEPSEEK_MODEL = 'deepseek-chat';
 const modelStorage = new AsyncLocalStorage();
 const UNSPLASH_ACCESS_KEY = process.env.UNSPLASH_ACCESS_KEY;
@@ -1656,94 +1655,30 @@ function getPlaceholderLogo(seed = 'App') {
   return `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(seed)}&colors=6c5ce7,00d2ff,34d399,a855f7,ff6b35`;
 }
 
-// ── DeepSeek Reasoner API Call ───────────────────────────────────────────
+// ── LLM calls (../llm/index.js: claude-cli subscription or gemini) ──
+// Kept under the old names so the ~40 call sites below stay as they were.
 async function callDeepSeek(systemPrompt, userPrompt, maxTokens = 8000, attempt = 1) {
   const startMs = Date.now();
-  const selectedModel = modelStorage.getStore() || DEEPSEEK_MODEL;
-  const isReasoner = selectedModel === 'deepseek-reasoner';
-
-  const bodyPayload = {
-    model: selectedModel,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt }
-    ],
-    stream: false
-  };
-
-  // deepseek-reasoner does not support temperature/penalty parameters
-  if (!isReasoner) {
-    bodyPayload.max_tokens = maxTokens;
-    bodyPayload.temperature = attempt > 1 ? 0.5 : 0.7;
-    bodyPayload.frequency_penalty = attempt > 1 ? 0.5 : 0.0;
-  }
-
-  const res = await fetch(DEEPSEEK_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${DEEPSEEK_API_KEY}` },
-    body: JSON.stringify(bodyPayload)
-  });
-
-  if (!res.ok) {
-    const err = await res.text();
-    // Handle DeepSeek's loop detection (HTTP error variant)
-    if (err.includes('looping content') && attempt <= 2) {
-      console.log(`  [Warning] Loop detected in HTTP error (attempt ${attempt}), retrying...`);
+  try {
+    const content = await llmComplete({ system: systemPrompt, user: userPrompt, tier: 'smart', temperature: attempt > 1 ? 0.5 : 0.7 });
+    console.log(`    ${llmProvider()} call took ${Date.now() - startMs}ms (attempt ${attempt})`);
+    return content;
+  } catch (err) {
+    if (attempt <= 2 && !/No LLM configured/.test(err.message)) {
+      console.log(`  [Warning] LLM call failed (attempt ${attempt}): ${err.message}, retrying...`);
       return callDeepSeek(systemPrompt, userPrompt, maxTokens, attempt + 1);
     }
-    throw new Error(`DeepSeek API error ${res.status}: ${err}`);
+    throw err;
   }
-
-  const data = await res.json();
-  const content = data.choices?.[0]?.message?.content || '';
-  const reasoningContent = data.choices?.[0]?.message?.reasoning_content || '';
-
-  if (reasoningContent) {
-    console.log(`\n[DeepSeek Reasoner CoT - Thinking Process]:\n${reasoningContent}\n`);
-  }
-
-  console.log(`    DeepSeek call took ${Date.now() - startMs}ms (attempt ${attempt})`);
-
-  // Handle DeepSeek's loop detection (200 OK but error in content)
-  if (content.includes('looping content') || content.includes('flagged for looping')) {
-    if (attempt <= 2) {
-      console.log(`  [Warning] Loop detected in response content (attempt ${attempt}), retrying with anti-repetition...`);
-      return callDeepSeek(systemPrompt, userPrompt, maxTokens, attempt + 1);
-    }
-    console.warn(`  [Warning] Loop detection persists after ${attempt} attempts, proceeding anyway`);
-  }
-
-  return content;
 }
 
-// ── DeepSeek Vision Pipeline ──
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-
+// Vision: contentParts are OpenAI-style ({type:'text'} / {type:'image_url'}); the LLM module converts them.
 async function callVisionAPI(systemPrompt, contentParts, maxTokens = 8000) {
-  if (!OPENAI_API_KEY) {
-    throw new Error('OPENAI_API_KEY not configured — vision analysis unavailable');
-  }
+  if (!llmAvailable()) throw new Error('No LLM configured — vision analysis unavailable');
   const startMs = Date.now();
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${OPENAI_API_KEY}` },
-    body: JSON.stringify({
-      model: 'gpt-4o',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: contentParts }
-      ],
-      max_tokens: maxTokens,
-      temperature: 0.7
-    })
-  });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Vision API error ${res.status}: ${err}`);
-  }
-  const data = await res.json();
-  console.log(`    OpenAI GPT-4o Vision call took ${Date.now() - startMs}ms`);
-  return data.choices?.[0]?.message?.content || '';
+  const content = await llmComplete({ system: systemPrompt, messages: [{ role: 'user', content: contentParts }], tier: 'smart' });
+  console.log(`    ${llmProvider()} vision call took ${Date.now() - startMs}ms`);
+  return content;
 }
 
 // ── Brain Call 1: Understand + Clarify ─────────────────────────────────
@@ -5028,7 +4963,7 @@ router.post('/generate', async (req, res) => {
       });
     }
 
-    if (!DEEPSEEK_API_KEY) return res.status(500).json({ error: 'DeepSeek API key not configured' });
+    if (!llmAvailable()) return res.status(500).json({ error: 'No LLM configured (set LLM_PROVIDER / CLAUDE_CODE_OAUTH_TOKEN or GEMINI_API_KEY)' });
 
     const user = req.user;
     if (user) {
@@ -5464,7 +5399,7 @@ router.post('/add-screen', async (req, res) => {
       });
     }
 
-    if (!DEEPSEEK_API_KEY) return res.status(500).json({ error: 'DeepSeek API key not configured' });
+    if (!llmAvailable()) return res.status(500).json({ error: 'No LLM configured (set LLM_PROVIDER / CLAUDE_CODE_OAUTH_TOKEN or GEMINI_API_KEY)' });
 
     // ── Credit check ──
     const user = req.user;

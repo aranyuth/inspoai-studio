@@ -1,9 +1,9 @@
 import { supabaseAdmin } from '../config/supabaseClient.js';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createGeminiCompat } from '../llm/index.js';
 
 export const setupCreatorProjectRoutes = async (app, context) => {
     const { authenticateUser } = context;
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    const genAI = createGeminiCompat();
     const flashModel = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     // ============================================

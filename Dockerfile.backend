@@ -28,6 +28,13 @@ COPY frontend/package.json ./frontend/
 RUN npm ci --workspace=backend --omit=dev \
     && npm install --prefix backend --no-save "@img/sharp-linux-x64@0.34.5"
 
+# Claude Code CLI for LLM_PROVIDER=claude-cli (backend/src/llm/index.js), signed in at run time
+# through CLAUDE_CODE_OAUTH_TOKEN. No auto-update or telemetry inside the container.
+ARG CLAUDE_CODE_VERSION=latest
+ENV DISABLE_AUTOUPDATER=1 \
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" && claude --version
+
 COPY backend ./backend
 
 WORKDIR /app/backend

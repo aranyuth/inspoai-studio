@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createGeminiCompat } from '../llm/index.js';
 import { spawn } from 'child_process';
 import path from 'path';
 import { validateSafeUrl } from '../utils/ssrfGuard.js';
@@ -6,7 +6,7 @@ import { validateSafeUrl } from '../utils/ssrfGuard.js';
 const setupCreatorRoutes = (app, context) => {
     const { authenticateUser } = context;
 
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    const genAI = createGeminiCompat();
     const flashModel = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     const proModel = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
 

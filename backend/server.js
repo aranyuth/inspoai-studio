@@ -91,16 +91,16 @@ if (!process.env.APP_SECRET_KEY_ID) {
 }
 
 import { emailService } from './src/services/emailService.js';
-import OpenAI from 'openai';
+import { createOpenAICompat, llmAvailable } from './src/llm/index.js';
 
 // Initialize GenAI and OpenAI safely
 const genAI = initializeGenAI(process.env.GEMINI_API_KEY);
 let openai = null;
 try {
-  if (process.env.OPENAI_API_KEY) {
-    openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  if (llmAvailable()) {
+    openai = createOpenAICompat();
   } else {
-    console.warn("[Warning] WARNING: OPENAI_API_KEY is not set. OpenAI features will be disabled.");
+    console.warn("[Warning] WARNING: No LLM configured (LLM_PROVIDER / CLAUDE_CODE_OAUTH_TOKEN or GEMINI_API_KEY). AI features will be disabled.");
   }
 } catch (e) {
   console.error("[Error] Failed to initialize OpenAI client in server.js:", e.message);

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createGeminiCompat } from '../llm/index.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -83,7 +83,7 @@ let brandGuidelines = {
 };
 
 // Initialize Gemini
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const genAI = createGeminiCompat();
 const model = genAI.getGenerativeModel({
   model: "gemini-2.5-flash",
   generationConfig: { responseMimeType: "application/json" }

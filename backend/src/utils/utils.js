@@ -8,6 +8,7 @@ const apiClient = axios.create({
   timeout: 10000 // Default timeout
 });
 import googleAPIManager from './googleApiManager.js';
+import { llmComplete, tierFor } from '../llm/index.js';
 export const shouldUseGoogleAPI = () => {
   return googleAPIManager.hasAvailableKeys();
 };
@@ -732,29 +733,14 @@ export const extractHeading = (aiSuggestions) => {
 
 // Fetch AI-based design recommendations
 // Helper to call OpenAI API
+// Goes through ../llm/index.js; returns the axios-like { data: { choices } } shape the caller reads.
 const callOpenAIAPI = async (model, prompt) => {
-  const url = 'https://api.openai.com/v1/chat/completions';
-  const payload = {
-    model: model,
-    messages: [
-      {
-        role: "system",
-        content: "You are a professional design consultant. Provide specific and actionable design recommendations."
-      },
-      {
-        role: "user",
-        content: prompt
-      }
-    ]
-  };
-
-  return apiClient.post(url, payload, {
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
-    },
-    timeout: 10000
+  const content = await llmComplete({
+    system: "You are a professional design consultant. Provide specific and actionable design recommendations.",
+    user: prompt,
+    tier: tierFor(model),
   });
+  return { data: { choices: [{ message: { role: 'assistant', content } }] } };
 };
 
 export const getDesignSuggestions = async (query, industry, font, colorHex, designStyle) => {

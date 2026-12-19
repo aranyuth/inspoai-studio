@@ -1,5 +1,5 @@
 import express from 'express';
-import OpenAI from 'openai';
+import { createOpenAICompat } from '../llm/index.js';
 import { websiteScanner } from '../scrapers/websiteScanner.js';
 import { supabaseAdmin } from '../config/supabaseClient.js';
 import UserService from '../services/userService.js';
@@ -129,7 +129,7 @@ router.post('/competitors', async (req, res) => {
             return res.json(cachedResult.data.competitors);
         }
 
-        const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+        const openai = createOpenAICompat();
         const completion = await openai.chat.completions.create({
             model: "gpt-4o",
             messages: [
@@ -235,7 +235,7 @@ router.post('/icp', async (req, res) => {
             return res.json(cachedResult.data.icp);
         }
 
-        const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+        const openai = createOpenAICompat();
         const completion = await openai.chat.completions.create({
             model: "gpt-4o",
             messages: [
@@ -338,7 +338,7 @@ router.post('/audit', async (req, res) => {
             return res.json(cachedResult.data.audit);
         }
 
-        const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+        const openai = createOpenAICompat();
         const completion = await openai.chat.completions.create({
             model: "gpt-4o",
             messages: [

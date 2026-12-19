@@ -4,12 +4,12 @@
  * for high-precision vector search.
  */
 
-import OpenAI from 'openai';
+import { createOpenAICompat } from '../llm/index.js';
 
 // Lazy initialize — env vars are guaranteed to be set when the server loads
 let _openai = null;
 const getOpenAI = () => {
-    if (!_openai) _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    if (!_openai) _openai = createOpenAICompat();
     return _openai;
 };
 

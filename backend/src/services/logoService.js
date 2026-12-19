@@ -1,7 +1,7 @@
 // Server-side cache writes need the service-role client: RLS only lets anon read logo_searches.
 import { supabaseAdmin as supabase } from '../config/supabaseClient.js';
 import axios from 'axios';
-import OpenAI from 'openai';
+import { createOpenAICompat, llmAvailable } from '../llm/index.js';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -12,10 +12,10 @@ dotenv.config({ path: join(__dirname, '.env') });
 
 let openai = null;
 try {
-    if (process.env.OPENAI_API_KEY) {
-        openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    if (llmAvailable()) {
+        openai = createOpenAICompat();
     } else {
-        console.warn('[Warning] WARNING: OPENAI_API_KEY not set in logoService. OpenAI features will be disabled.');
+        console.warn('[Warning] WARNING: No LLM configured; logo search is disabled.');
     }
 } catch (e) {
     console.error('[Error] Failed to initialize OpenAI client in logoService:', e.message);
