@@ -1,4 +1,5 @@
-import { supabase } from '../config/supabaseClient.js';
+// Server-side cache writes need the service-role client: RLS only lets anon read logo_searches.
+import { supabaseAdmin as supabase } from '../config/supabaseClient.js';
 import axios from 'axios';
 import OpenAI from 'openai';
 import dotenv from 'dotenv';
