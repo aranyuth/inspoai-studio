@@ -109,7 +109,7 @@ const MobileProfile = ({ onUpgradeClick }) => {
                             src={user?.photoURL || '/User.svg'}
                             alt="Profile"
                             className="mobile-avatar"
-                            onError={(e) => { e.target.src = '/User.svg'; }}
+                            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/User.svg'; }}
                         />
                         {userData?.role === 'admin' && (
                             <div className="admin-status-badge">

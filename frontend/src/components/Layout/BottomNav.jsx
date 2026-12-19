@@ -95,7 +95,7 @@ const BottomNav = ({ moodboardCount = 0, user }) => {
                                 height: '24px',
                                 border: '1.5px solid #eee'
                             } : {}}
-                            onError={(e) => { if (item.id === 'profile') e.target.src = '/User.svg' }}
+                            onError={(e) => { if (item.id === 'profile') { e.currentTarget.onerror = null; e.currentTarget.src = '/User.svg'; } }}
                         />
                         {item.badge && <span className="bottom-nav-badge">{item.badge}</span>}
                     </div>
