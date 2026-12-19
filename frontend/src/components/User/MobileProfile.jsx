@@ -5,6 +5,7 @@ import { auth } from '../../firebase';
 import '../../styles/MobileProfile.css';
 import { LogOut, Crown, CreditCard, ChevronRight, Gift, Link as LinkIcon, Code } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import defaultAvatar from '../../assets/User.svg';
 
 const MobileProfile = ({ onUpgradeClick }) => {
     const { user, userData, userQuota, refreshUser } = useAuth();
@@ -106,10 +107,13 @@ const MobileProfile = ({ onUpgradeClick }) => {
                 <div className="user-info-main">
                     <div className="avatar-wrapper">
                         <img
-                            src={user?.photoURL || '/User.svg'}
+                            src={user?.photoURL || defaultAvatar}
                             alt="Profile"
                             className="mobile-avatar"
-                            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/User.svg'; }}
+                            onError={(e) => {
+                                // Fall back once: if the fallback itself fails, stop instead of reloading it forever.
+                                if (!e.currentTarget.dataset.fallback) { e.currentTarget.dataset.fallback = '1'; e.currentTarget.src = defaultAvatar; }
+                            }}
                         />
                         {userData?.role === 'admin' && (
                             <div className="admin-status-badge">

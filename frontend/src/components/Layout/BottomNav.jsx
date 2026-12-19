@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import '../../styles/BottomNav.css';
 import { NavigationEvents } from './Sidebar';
+import defaultAvatar from '../../assets/User.svg';
 
 const BottomNav = ({ moodboardCount = 0, user }) => {
     const navigate = useNavigate();
@@ -44,7 +45,7 @@ const BottomNav = ({ moodboardCount = 0, user }) => {
         },
         {
             id: 'profile',
-            icon: user?.photoURL || '/User.svg',
+            icon: user?.photoURL || defaultAvatar,
             label: 'Profile',
             onClick: () => {
                 navigate('/profile');
@@ -95,7 +96,10 @@ const BottomNav = ({ moodboardCount = 0, user }) => {
                                 height: '24px',
                                 border: '1.5px solid #eee'
                             } : {}}
-                            onError={(e) => { if (item.id === 'profile') { e.currentTarget.onerror = null; e.currentTarget.src = '/User.svg'; } }}
+                            onError={(e) => {
+                                // Fall back once: if the fallback itself fails, stop instead of reloading it forever.
+                                if (item.id === 'profile' && !e.currentTarget.dataset.fallback) { e.currentTarget.dataset.fallback = '1'; e.currentTarget.src = defaultAvatar; }
+                            }}
                         />
                         {item.badge && <span className="bottom-nav-badge">{item.badge}</span>}
                     </div>
