@@ -1,6 +1,8 @@
 -- ═══════════════════════════════════════════════════════════════════════════
 -- Inspo AI Studio: Isolated Schema Deployment (`inspoai`) for hrcva Supabase
 -- Safe to run on shared `postgres` DB without touching `public.*` tables.
+-- After this file, run every file in `migrations/` in name order
+-- (e.g. 20261219_inspoai_missing_tables.sql adds tables/columns the code needs).
 -- ═══════════════════════════════════════════════════════════════════════════
 
 -- 1. ISOLATED SCHEMA & EXTENSIONS

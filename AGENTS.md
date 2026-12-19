@@ -17,6 +17,7 @@ Context handoff created from the initial research & Dokploy preparation session 
 - `backend/supabase/schema_inspoai.sql` — Isolated schema `inspoai` (16 tables, RLS, `supabase_realtime`, `inspoai.match_design_assets`) so it never collides with `public.profiles` on `supabase.innomoral.dev` while remaining inside `postgres` daily backups.
 - `backend/src/config/supabaseClient.js` & `frontend/src/config/supabaseClient.js` — Configured `db: { schema: 'inspoai' }` via `SUPABASE_SCHEMA` / `VITE_SUPABASE_SCHEMA`.
 - `backend/server.js` — Removed hardcoded `x-bypass-auth === '12345'` backdoor and deduplicated auth middleware (`skipPublicSharedAuth`).
+- `backend/supabase/migrations/20261219_inspoai_missing_tables.sql` — Adds what the code uses but both schema files lacked: `profiles.referral/extension/onboarding/notifications` and tables `ui_generations`, `creator_projects`, `design_preferences`, `extension_events`, `logo_searches` (idempotent, RLS on, ends with `NOTIFY pgrst, 'reload schema'`). Run every file in `migrations/` after `schema_inspoai.sql`.
 - `docker-compose.yml`, `Dockerfile.backend`, `Dockerfile.frontend`, `nginx.conf`, `.env.dokploy.example` — Single-port (`127.0.0.1:3100:80`) Dokploy deployment with Chromium (`shm_size: 512m`, symlinked `/usr/bin/google-chrome`) and SSE-safe `/api/mcp` proxying (`proxy_buffering off`).
 
 ## 4. Remaining Deployment Checklist on `hrcva`
@@ -24,6 +25,7 @@ Context handoff created from the initial research & Dokploy preparation session 
 2. [x] Add `inspoai` to `PGRST_DB_SCHEMAS` (`public,storage,graphql_public,inspoai`) in Dokploy `supabase` `rest` service and restart `rest` — **Done (2026-12-18).**
 3. [x] Create Dokploy compose `lab-inspoai` from `aranyuth/inspoai-studio` (`main`), populate env vars from `.env.dokploy.example` (`SUPABASE_KEY`, `SUPABASE_SERVICE_KEY`, and at least one AI provider key), and deploy — **Done (2026-12-18):** Compose `labinspoai-labinspoai-i0lenb` (`frontend` + `backend` both healthy on `127.0.0.1:3100`).
 4. [x] Configure Cloudflare Tunnel/DNS (`lab-inspoai.innomoral.dev -> http://localhost:3100`), Access Policy `Allow Admin` (`1e808c1c-a319-407a-814e-ab06bd0d6940`), Dashy card (`dashy-conf.yml`), and `D:\DMK DEV VPS\INVENTORY.md` — **Done (2026-12-18):** Tunnel v22, Access App `5efb7760...`, Dashy restarted.
+5. [x] Lab single-user mode (`LAB_NO_AUTH=true`, `VITE_LAB_NO_AUTH=true` in the compose `.env`) live at `db5435b`, and `migrations/20261219_inspoai_missing_tables.sql` applied in `supabase-supabase-qipba3-db-1` — **Done (2026-12-19, Claude Code):** from `127.0.0.1:3100` on `hrcva`, `/agentic-ui` 200, `POST /api/user/activity` 200 (was 404 "User not found"), `/api/user/referral-code`, `/api/agentic-ui/sessions`, `/api/creator/projects`, `/api/creator/preferences` 200; profile `lab-admin` (admin) created; no schema-cache errors in backend logs. Not yet checked through Cloudflare Access in a browser.
 
 ## 5. Antigravity & Cross-Agent Workflow
 - **Shared Rules (auto-loaded by Antigravity):**
